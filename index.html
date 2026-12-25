@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un ramo para ti 💗</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(circle at top,#59304f,#160f25 75%);
+ color:white;font-family:Georgia,serif;
+ text-align:center;overflow-x:hidden;
+}
+h1{font-size:27px;margin:25px 10px 0;color:#ffd5ed}
+p{color:#f5c5df}
+#scene{width:100%;height:65vh;min-height:390px}
+button{
+ background:linear-gradient(135deg,#ff8fca,#d94d9c);
+ border:0;border-radius:30px;padding:15px 28px;
+ color:white;font-size:16px;margin:10px;
+ box-shadow:0 5px 25px #ff8fca55;
+}
+#letter{
+ display:none;background:#fff0f7;color:#78345e;
+ padding:25px;margin:20px;border-radius:20px;
+ line-height:1.7;font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<h1>🌷 Un pequeño detalle para ti 🌷</h1>
+<p>He preparado algo especial...</p>
+
+<div id="scene"></div>
+
+<button onclick="showLetter()">💌 Abrir mi carta</button>
+
+<div id="letter">
+<h2>Para alguien especial 💗</h2>
+<p>
+Quería regalarte algo diferente.<br>
+Así como estas flores, espero que
+nunca te falten motivos para sonreír.<br>
+Gracias por ser alguien especial.
+</p>
+<p>Con mucho cariño. 🌸</p>
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x24152e);
+
+const camera = new THREE.PerspectiveCamera(
+45,innerWidth/ (innerHeight*.65),.1,100
+);
+camera.position.set(0,3.3,9);
+camera.lookAt(0,2,0);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight*.65);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+document.getElementById('scene').appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff,1.5));
+const light=new THREE.DirectionalLight(0xffffff,3);
+light.position.set(4,8,6);
+scene.add(light);
+
+const pinks=[0xff75b8,0xffa5ce,0xffd0e6,0xf58dbd];
+
+function material(color){
+ return new THREE.MeshStandardMaterial({
+ color,roughness:.55,metalness:.05
+ });
+}
+
+// Tallos y hojas
+function stem(x,z,y){
+ const m=new THREE.Mesh(
+ new THREE.CylinderGeometry(.025,.035,y,8),
+ material(0x397b42)
+ );
+ m.position.set(x,y/2,z);
+ scene.add(m);
+}
+
+function leaf(x,y,z,angle){
+ const m=new THREE.Mesh(
+ new THREE.SphereGeometry(1,16,12),
+ material(0x4b9b57)
+ );
+ m.scale.set(.19,.065,.4);
+ m.position.set(x,y,z);
+ m.rotation.z=angle;
+ scene.add(m);
+}
+
+// Flores
+function flower(x,y,z,color,size=1){
+ const petalMat=material(color);
+ const centerMat=material(0xffd45c);
+
+ for(let i=0;i<10;i++){
+  const a=i*Math.PI*2/10;
+  const petal=new THREE.Mesh(
+   new THREE.SphereGeometry(1,18,14),
+   petalMat
+  );
+  petal.scale.set(.19*size,.36*size,.09*size);
+  petal.position.set(
+   x+Math.cos(a)*.27*size,
+   y+Math.sin(a)*.27*size,
+   z
+  );
+  petal.rotation.z=a-Math.PI/2;
+  scene.add(petal);
+ }
+
+ const center=new THREE.Mesh(
+ new THREE.SphereGeometry(.16*size,20,16),
+ centerMat
+ );
+ center.position.set(x,y,z+.07);
+ scene.add(center);
+}
+
+// Distribución del ramo
+const flowers=[
+ [-1.3,3.4,.1,0],[-.65,4,.1,1],[0,3.7,.1,2],
+ [.7,4,.1,0],[1.35,3.35,.1,1],
+ [-.9,2.95,.1,2],[.2,3.15,.1,3],
+ [1,2.9,.1,0],[0,4.35,.1,1]
+];
+
+flowers.forEach(([x,y,z,c])=>{
+ stem(x,z,y-1);
+ leaf(x-.2,1.5,z-.05,-.6);
+ leaf(x+.18,2,z,.7);
+ flower(x,y,z,pinks[c]);
+});
+
+// Envoltura
+const wrapper=new THREE.Mesh(
+ new THREE.CylinderGeometry(1.35,.17,2.3,48,1,true),
+ new THREE.MeshStandardMaterial({
+ color:0xf5a4ca,side:THREE.DoubleSide,
+ roughness:.8
+ })
+);
+wrapper.position.set(0,1.5,0);
+wrapper.rotation.x=.12;
+scene.add(wrapper);
+
+// Base de la envoltura
+const bottom=new THREE.Mesh(
+ new THREE.CylinderGeometry(.18,.17,.12,32),
+ material(0xe98bb8)
+);
+bottom.position.y=.34;
+scene.add(bottom);
+
+// Listón
+const ribbonMat=material(0xffd1e6);
+function bowLoop(x,angle){
+ const loop=new THREE.Mesh(
+ new THREE.TorusGeometry(.3,.09,12,32),
+ ribbonMat
+ );
+ loop.position.set(x,.45,.35);
+ loop.rotation.z=angle;
+ loop.scale.set(1,.65,1);
+ scene.add(loop);
+}
+bowLoop(-.27,-.5);
+bowLoop(.27,.5);
+
+const knot=new THREE.Mesh(
+ new THREE.SphereGeometry(.14,20,16),
+ material(0xff80b9)
+);
+knot.position.set(0,.45,.42);
+scene.add(knot);
+
+// Pétalos flotantes
+const floating=[];
+for(let i=0;i<24;i++){
+ const m=new THREE.Mesh(
+ new THREE.SphereGeometry(.055,10,8),
+ material(pinks[i%4])
+ );
+ m.position.set(
+ (Math.random()-.5)*5,
+ Math.random()*5,
+ (Math.random()-.5)*2
+ );
+ scene.add(m);
+ floating.push(m);
+}
+
+let time=0;
+function animate(){
+ requestAnimationFrame(animate);
+ time+=.01;
+ floating.forEach((p,i)=>{
+  p.position.y+=Math.sin(time+i)*.0015;
+  p.position.x+=Math.sin(time*.5+i)*.001;
+ });
+ scene.rotation.y=Math.sin(time*.3)*.07;
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/(innerHeight*.65);
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight*.65);
+});
+
+window.showLetter=()=>{
+ document.getElementById('letter').style.display='block';
+};
+</script>
+</body>
+</html>
